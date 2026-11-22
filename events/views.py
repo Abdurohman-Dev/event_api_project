@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from .models import Booking, Event , UserProfile, TicketType
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated, AllowAny
-from .permissions import IsOrganizerOrReadOnly, IsOwnerOrReadOnly, IsAdminOrReadOnly
+from .permissions import IsOrganizerOrReadOnly, IsOwnerOrReadOnly, IsAdminOrReadOnly, IsOrganizer
 from .pagination import StandardResultsSetPagination
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
@@ -117,7 +117,7 @@ class UserBookingsView(generics.ListAPIView):
         return Booking.objects.filter(user = self.request.user).select_related('event', 'user', 'ticket_type').order_by('-id')
     
 class OrganizerAnalyticsView(APIView):
-    permission_classes = [IsAuthenticated,IsOrganizerOrReadOnly]
+    permission_classes = [IsAuthenticated,IsOrganizer]
 
     def get(self, request):
         total_events = Event.objects.filter(organizer = request.user).count()
