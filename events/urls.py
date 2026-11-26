@@ -15,5 +15,5 @@ urlpatterns = [
     path('events/my-events/', UserHostedEventsView.as_view(), name='my-events'),
     path('bookings/my-bookings/', UserBookingsView.as_view(), name='my-bookings'),
     path('register/', RegisterView.as_view(), name= 'register'),
-    path('analytics/', OrganizerAnalyticsView.as_view(), name='organizer-analtics'),
+    path('analytics/', OrganizerAnalyticsView.as_view(), name='organizer-analytics'),
 ]
