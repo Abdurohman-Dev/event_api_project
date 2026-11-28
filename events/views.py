@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from django.db.models import Sum
 from rest_framework import status
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
 from .utils import send_booking_email
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -115,10 +116,25 @@ class UserBookingsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Booking.objects.filter(user = self.request.user).select_related('event', 'user', 'ticket_type').order_by('-id')
-    
+
 class OrganizerAnalyticsView(APIView):
     permission_classes = [IsAuthenticated,IsOrganizer]
-
+    @extend_schema(
+        summary="Get Organizer Event & Sales Analytics",
+        description="Returns total events, confirmed tickets sold, total revenue, and remaining tickets for the authenticated organizer.",
+        responses={
+            200: {
+                "type": "object",
+                "properties": {
+                    "total_events": {"type": "integer", "example": 4},
+                    "total_tickets_sold": {"type": "integer", "example": 964},
+                    "total_revenue": {"type": "number", "example": 1433400},
+                    "remaining_tickets": {"type": "integer", "example": 2853},
+                },
+            },
+            403: {"description": "Forbidden - Only users with Organizer role can access this endpoint."},
+        },
+    )
     def get(self, request):
         total_events = Event.objects.filter(organizer = request.user).count()
         booking_stats = Booking.objects.filter(
