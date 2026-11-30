@@ -2,9 +2,9 @@
 
 A robust, production-ready RESTful API built with Django and Django REST Framework (DRF) for managing events, ticket bookings, organizer analytics, and user profiles.
 
-## 🌐 Live Demo & Documentation
-* **Live API URL:** https://event-management-api-1rwy.onrender.com/api/
-* **Interactive Swagger Docs:** https://event-management-api-1rwy.onrender.com/api/docs/
+## 🌐 Local API & Interactive Documentation
+* **Local Base URL:** `http://127.0.0.1:8000/api/`
+* **Interactive Swagger Docs:** `http://127.0.0.1:8000/api/docs/`
 
 ## ✨ Key Features
 * **User Authentication & Profiles:** Custom registration with automatic `UserProfile` creation and JWT/Token auth support.
