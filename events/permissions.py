@@ -21,4 +21,8 @@ class IsAdminOrReadOnly(permissions.BasePermission):
 class IsOrganizer(permissions.BasePermission):
     """Allow access only to authenticated users with the 'Organizer' role. """
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and hasattr(request.user, 'userprofile') and request.user.userprofile.role == 'Organizer')
+        return bool(
+            request.user and request.user.is_authenticated 
+            and hasattr(request.user, 'userprofile') 
+            and request.user.userprofile.role == 'Organizer'
+        )
