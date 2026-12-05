@@ -34,7 +34,7 @@ class EventSerializer(serializers.ModelSerializer):
     ticket_type = TicketTypeSerializer(many = True)
     class Meta:
         model = Event
-        fields = ['id', 'title', 'ticket_type','get_available_ticket_names', 'description', 'location', 'date_time', 'category', 'organizer']
+        fields = ['id', 'title', 'ticket_type', 'description', 'location', 'date_time', 'category', 'organizer']
         read_only_fields = ['id', 'ticket_type', 'organizer']
 class EventSummarySerializer(serializers.ModelSerializer):
      class Meta:

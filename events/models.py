@@ -34,8 +34,20 @@ class Event(models.Model):
     def get_ticket_names(self):
         return [ticket.name for ticket in self.ticket_type.all()]
 
-    def get_available_ticket_names(self):
+    def get_available_ticket_names(self) -> list:
         return [ticket.name for ticket in self.ticket_type.all() if ticket.available_quantity > 0]
+
+    def get_ticket_availability(self):
+        return {
+            ticket.name: ticket.available_quantity 
+            for ticket in self.ticket_type.all()
+        }
+    def get_available_ticket_prices(self) -> dict:
+        return {
+            ticket.name: float(ticket.price) 
+            for ticket in self.ticket_type.all() 
+            if ticket.available_quantity > 0
+        }
 
 class TicketType(models.Model):
     NAME_CHOICES = [
