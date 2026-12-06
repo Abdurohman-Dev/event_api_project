@@ -55,6 +55,9 @@ class BookingListCreateView(generics.ListCreateAPIView):
                 f"Thank you for booking with us!"
             ),
             recipient_email=booking.user.email,
+            location=booking.event.location,
+            tickets=booking.tickets_booked,
+            date=booking.booking_date,
         )
         send_booking_email(
             subject=f"New Booking Alert: {booking.event.title}",
