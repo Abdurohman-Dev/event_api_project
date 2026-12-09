@@ -66,9 +66,6 @@ class BookingListCreateView(generics.ListCreateAPIView):
                 f"New booking received for {booking.event.title}:\n- Customer: {booking.user.username}\n- Ticket Type: {booking.ticket_type.name}\n- Tickets Booked: {booking.tickets_booked}\n- Total Amount: ${booking.total_price}"
             ),
             recipient_email=booking.event.organizer.email,
-            tickets_booked=booking.tickets_booked,
-            total_price=booking.total_price
-
         )
 class UserProfileView(generics.RetrieveUpdateAPIView):
     queryset = UserProfile.objects.all()
