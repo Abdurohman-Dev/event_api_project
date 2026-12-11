@@ -51,12 +51,11 @@ class BookingListCreateView(generics.ListCreateAPIView):
             subject=f"Booking Confirmation: {booking.event.title}",
             message=(
                 f"Hello {booking.user.username},\n\n"
-                f"Your booking is confirmed! Here are your ticket details:\n- Event: {booking.event.title}\n- Ticket Type: {booking.ticket_type.name}\n- Quantity: {booking.tickets_booked}\n- Total price: ${booking.total_price} is confirmed!\n\n"
+                f"Your booking is confirmed! Here are your ticket details:\n- Event: {booking.event.title}\n- Ticket Type: {booking.ticket_type.name}\n- Tickets: {booking.tickets_booked}\n- Total price: ${booking.total_price} is confirmed!\n\n"
                 f"Thank you for booking with us!"
             ),
             recipient_email=booking.user.email,
             location=booking.event.location,
-            tickets=booking.tickets_booked,
             event_date=booking.booking_date,
         )
         send_booking_email(

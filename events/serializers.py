@@ -66,11 +66,15 @@ class BookingSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         qty = validated_data.get("tickets_booked", 1)
         with transaction.atomic():
-            ticket = TicketType.objects.select_for_update().get(pk=validated_data["ticket_type"].pk)
-            if ticket.available_quantity < qty:
-                 raise serializers.ValidationError({"tickets_booked": f"only {ticket.available_quantity} tickets left."})
-            ticket.available_quantity -= qty
-            ticket.save(update_fields=["available_quantity"])
+            try:
+                ticket = TicketType.objects.select_for_update().get(pk=validated_data["ticket_type"].pk)
+            except TicketType.DoesNotExist:
+                raise serializers.ValidationError("Your selected ticket type is not available")
+            else:
+                if ticket.available_quantity < qty:
+                    raise serializers.ValidationError({"tickets_booked": f"only {ticket.available_quantity} tickets left."})
+                ticket.available_quantity -= qty
+                ticket.save(update_fields=["available_quantity"])
 
-            validated_data["total_price"] = ticket.price * qty
-            return Booking.objects.create(**validated_data)
+                validated_data["total_price"] = ticket.price * qty
+                return Booking.objects.create(**validated_data)
