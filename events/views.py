@@ -112,6 +112,25 @@ class UserHostedEventsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Event.objects.filter(organizer = self.request.user).select_related('organizer')
+class BookingSummaryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        bookings = Booking.objects.filter(user = request.user).select_related('event')
+        confirmed_events = [
+            booking.event.title for booking in bookings
+            if booking.status == "Confirmed"
+        ]
+        booking_by_event = {
+            booking.event.title: booking.total_price 
+            for booking in bookings 
+            if booking.status == "Confirmed"
+        }
+        return Response({
+            "total_confirmed": len(confirmed_events),
+            "confirmed_events": confirmed_events,
+            "Bookings_by_event": booking_by_event
+            })
 class UserBookingsView(generics.ListAPIView):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -159,3 +178,4 @@ class OrganizerAnalyticsView(APIView):
             "total_revenue": revenue,
             "remaining_tickets": remaining_tickets
         })
+    

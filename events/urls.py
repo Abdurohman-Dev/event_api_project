@@ -2,7 +2,7 @@ from .views import (
     EventDetailView,EventListCreateView,
     BookingListCreateView, UserProfileView, 
     BookingCancelView,
-    UserHostedEventsView, UserBookingsView, OrganizerAnalyticsView,
+    UserHostedEventsView, UserBookingsView, OrganizerAnalyticsView, BookingSummaryView,
     RegisterView)
 from django.urls import path
 
@@ -16,4 +16,5 @@ urlpatterns = [
     path('bookings/my-bookings/', UserBookingsView.as_view(), name='my-bookings'),
     path('register/', RegisterView.as_view(), name= 'register'),
     path('analytics/', OrganizerAnalyticsView.as_view(), name='organizer-analytics'),
+    path('bookings/my-summary/', BookingSummaryView.as_view(), name='booking-summary'),
 ]
