@@ -126,10 +126,33 @@ class BookingSummaryView(APIView):
             for booking in bookings 
             if booking.status == "Confirmed"
         }
+        high_value_events = [
+            f"{booking.event.title}: ({booking.tickets_booked}) tickets"
+            for booking in bookings
+            if booking.total_price >= 50000 and booking.status == "Confirmed"
+        ]
+        booking_tiers = [
+            "VIP Order" if booking.total_price >= 100000 else "Standard Order"
+            for booking in bookings
+            if booking.status == "Confirmed"
+        ]
+        unique_event_titles = list({
+            booking.event.title for booking in bookings 
+            if booking.status == "Confirmed"
+        })
+        total_tickets_per_event = {
+            title: sum([booking.tickets_booked 
+            for booking in bookings if booking.status == "Confirmed" 
+            and booking.event.title == title])
+            for title in unique_event_titles
+        }
         return Response({
-            "total_confirmed": len(confirmed_events),
-            "confirmed_events": confirmed_events,
-            "Bookings_by_event": booking_by_event
+            "Total_confirmed": len(confirmed_events),
+            "Confirmed_events": confirmed_events,
+            "Bookings_by_event": booking_by_event,
+            "High_value_events": high_value_events,
+            "Booking_tiers": booking_tiers,
+            "Total_tickets_per_event": total_tickets_per_event
             })
 class UserBookingsView(generics.ListAPIView):
     serializer_class = BookingSerializer
