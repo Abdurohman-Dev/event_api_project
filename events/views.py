@@ -180,25 +180,47 @@ class OrganizerAnalyticsView(APIView):
         },
     )
     def get(self, request):
-        total_events = Event.objects.filter(organizer = request.user).count()
-        booking_stats = Booking.objects.filter(
-            event__organizer = request.user,
-            status = 'Confirmed'
-        ).aggregate(
-            tickets_booked = Sum('tickets_booked'),
-            total_price = Sum('total_price')
-        )
-        tickets_sold = booking_stats['tickets_booked'] or 0
-        revenue = booking_stats['total_price'] or 0
-        ticket_stats = TicketType.objects.filter(
-            event__organizer=request.user
-        ).aggregate(total_remaining=Sum('available_quantity'))
+        try:
+            total_events = Event.objects.filter(organizer = request.user).count()
+            booking_stats = Booking.objects.filter(
+                event__organizer = request.user,
+                status = 'Confirmed'
+            ).aggregate(
+                tickets_booked = Sum('tickets_booked'),
+                total_price = Sum('total_price')
+            )
+            tickets_sold = booking_stats['tickets_booked'] or 0
+            revenue = booking_stats['total_price'] or 0
+            ticket_stats = TicketType.objects.filter(
+                event__organizer=request.user
+            ).aggregate(total_remaining=Sum('available_quantity'))
 
-        remaining_tickets = ticket_stats['total_remaining'] or 0
-        return Response({
-            "total_events": total_events,
-            "total_tickets_sold": tickets_sold,
-            "total_revenue": revenue,
-            "remaining_tickets": remaining_tickets
-        })
+            remaining_tickets = ticket_stats['total_remaining'] or 0
+            organizer_events = Event.objects.filter(organizer = request.user)
+            ticket_type = TicketType.objects.filter(event__organizer = request.user)
+            active_event_titles = [
+                f"{t.event.title} - {t.name}"
+                for t in ticket_type
+                if t.available_quantity and t.available_quantity > 0
+            ]
+            confirmed_bookings = Booking.objects.filter(event__organizer=request.user,status='Confirmed')
+            revenue_per_event = {
+                event.title: sum([booking.total_price 
+                for booking in confirmed_bookings 
+                if booking.event_id == event.id])
+                for event in organizer_events
+            }
+            return Response({
+                "total_events": total_events,
+                "total_tickets_sold": tickets_sold,
+                "total_revenue": revenue,
+                "remaining_tickets": remaining_tickets,
+                "available_ticket_types": active_event_titles,
+                "revenue_per_event": revenue_per_event
+            })
+        except Exception as e:
+            return Response(
+                {"error": str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
     
