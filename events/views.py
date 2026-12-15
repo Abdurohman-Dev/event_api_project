@@ -160,7 +160,12 @@ class UserBookingsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Booking.objects.filter(user = self.request.user).select_related('event', 'user', 'ticket_type').order_by('-id')
-
+def calculate_event_revenue(confirmed_bookings, event_id):
+    return sum(
+        booking.total_price
+        for booking in confirmed_bookings
+        if booking.event_id == event_id
+    )
 class OrganizerAnalyticsView(APIView):
     permission_classes = [IsAuthenticated,IsOrganizer]
     @extend_schema(
@@ -205,9 +210,7 @@ class OrganizerAnalyticsView(APIView):
             ]
             confirmed_bookings = Booking.objects.filter(event__organizer=request.user,status='Confirmed')
             revenue_per_event = {
-                event.title: sum([booking.total_price 
-                for booking in confirmed_bookings 
-                if booking.event_id == event.id])
+                event.title: calculate_event_revenue(confirmed_bookings, event.id)
                 for event in organizer_events
             }
             return Response({
