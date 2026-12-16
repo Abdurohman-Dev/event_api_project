@@ -62,7 +62,7 @@ class BookingListCreateView(generics.ListCreateAPIView):
             subject=f"New Booking Alert: {booking.event.title}",
             message=(
                 f"Hello {booking.event.organizer.username},\n\n"
-                f"New booking received for {booking.event.title}:\n- Customer: {booking.user.username}\n- Ticket Type: {booking.ticket_type.name}\n- Tickets Booked: {booking.tickets_booked}\n- Total Amount: ${booking.total_price}"
+                f"New booking received for {booking.event.title}:\n- Customer: {booking.user.username}\n- Ticket Type: {booking.ticket_type.name}\n- Tickets Booked:{booking.tickets_booked}\n- Total Amount: ${booking.total_price}"
             ),
             recipient_email=booking.event.organizer.email,
         )
@@ -112,6 +112,18 @@ class UserHostedEventsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Event.objects.filter(organizer = self.request.user).select_related('organizer')
+
+def get_high_value_events(bookings, min_price=50000):
+    return [f"{booking.event.title}: ({booking.tickets_booked}) tickets"
+            for booking in bookings
+            if booking.total_price >= min_price and booking.status == "Confirmed"]
+def calculate_tickets_per_event(bookings, unique_titles):
+    return {
+            title: sum([booking.tickets_booked 
+            for booking in bookings if booking.status == "Confirmed" 
+            and booking.event.title == title])
+            for title in unique_titles
+        }
 class BookingSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -126,11 +138,7 @@ class BookingSummaryView(APIView):
             for booking in bookings 
             if booking.status == "Confirmed"
         }
-        high_value_events = [
-            f"{booking.event.title}: ({booking.tickets_booked}) tickets"
-            for booking in bookings
-            if booking.total_price >= 50000 and booking.status == "Confirmed"
-        ]
+        high_value_events = get_high_value_events(bookings)
         booking_tiers = [
             "VIP Order" if booking.total_price >= 100000 else "Standard Order"
             for booking in bookings
@@ -140,12 +148,7 @@ class BookingSummaryView(APIView):
             booking.event.title for booking in bookings 
             if booking.status == "Confirmed"
         })
-        total_tickets_per_event = {
-            title: sum([booking.tickets_booked 
-            for booking in bookings if booking.status == "Confirmed" 
-            and booking.event.title == title])
-            for title in unique_event_titles
-        }
+        total_tickets_per_event = calculate_tickets_per_event(bookings, unique_event_titles)
         return Response({
             "Total_confirmed": len(confirmed_events),
             "Confirmed_events": confirmed_events,
