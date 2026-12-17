@@ -124,6 +124,12 @@ def calculate_tickets_per_event(bookings, unique_titles):
             and booking.event.title == title])
             for title in unique_titles
         }
+def get_booking_tiers(bookings,vip_threshold=100000):
+    return [
+            "VIP Order" if booking.total_price >= vip_threshold else "Standard Order"
+            for booking in bookings
+            if booking.status == "Confirmed"
+        ]
 class BookingSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -138,17 +144,13 @@ class BookingSummaryView(APIView):
             for booking in bookings 
             if booking.status == "Confirmed"
         }
-        high_value_events = get_high_value_events(bookings)
-        booking_tiers = [
-            "VIP Order" if booking.total_price >= 100000 else "Standard Order"
-            for booking in bookings
-            if booking.status == "Confirmed"
-        ]
+        high_value_events = get_high_value_events(bookings, min_price=15000)
+        booking_tiers = get_booking_tiers(bookings, vip_threshold = 25000)
         unique_event_titles = list({
             booking.event.title for booking in bookings 
             if booking.status == "Confirmed"
         })
-        total_tickets_per_event = calculate_tickets_per_event(bookings, unique_event_titles)
+        total_tickets_per_event = calculate_tickets_per_event(bookings = bookings, unique_titles=unique_event_titles)
         return Response({
             "Total_confirmed": len(confirmed_events),
             "Confirmed_events": confirmed_events,
