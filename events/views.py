@@ -130,15 +130,18 @@ def get_booking_tiers(bookings,vip_threshold=100000):
             for booking in bookings
             if booking.status == "Confirmed"
         ]
+def get_confirmed_event_titles(bookings):
+    return [
+            booking.event.title 
+            for booking in bookings
+            if booking.status == "Confirmed"
+        ]
 class BookingSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         bookings = Booking.objects.filter(user = request.user).select_related('event')
-        confirmed_events = [
-            booking.event.title for booking in bookings
-            if booking.status == "Confirmed"
-        ]
+        confirmed_events = get_confirmed_event_titles(bookings)
         booking_by_event = {
             booking.event.title: booking.total_price 
             for booking in bookings 
