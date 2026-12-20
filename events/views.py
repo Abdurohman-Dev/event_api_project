@@ -136,23 +136,27 @@ def get_confirmed_event_titles(bookings):
             for booking in bookings
             if booking.status == "Confirmed"
         ]
+def get_bookings_by_event(bookings):
+    return {
+            booking.event.title: booking.total_price 
+            for booking in bookings 
+            if booking.status == "Confirmed"
+        }
+def get_unique_event_titles(bookings):
+    return list({
+            booking.event.title for booking in bookings 
+            if booking.status == "Confirmed"
+        })
 class BookingSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         bookings = Booking.objects.filter(user = request.user).select_related('event')
         confirmed_events = get_confirmed_event_titles(bookings)
-        booking_by_event = {
-            booking.event.title: booking.total_price 
-            for booking in bookings 
-            if booking.status == "Confirmed"
-        }
+        booking_by_event = get_bookings_by_event(bookings)
         high_value_events = get_high_value_events(bookings, min_price=15000)
         booking_tiers = get_booking_tiers(bookings, vip_threshold = 25000)
-        unique_event_titles = list({
-            booking.event.title for booking in bookings 
-            if booking.status == "Confirmed"
-        })
+        unique_event_titles = get_unique_event_titles(bookings)
         total_tickets_per_event = calculate_tickets_per_event(bookings = bookings, unique_titles=unique_event_titles)
         return Response({
             "Total_confirmed": len(confirmed_events),
