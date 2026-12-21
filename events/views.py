@@ -184,6 +184,11 @@ def get_available_ticket_types(ticket_types, min_quantity = 0):
                 for t in ticket_types
                 if t.available_quantity and t.available_quantity > min_quantity
             ]
+def build_revenue_per_event(organizer_events, confirmed_bookings):
+    return {
+        event.title: calculate_event_revenue(confirmed_bookings, event.id)
+        for event in organizer_events
+    }
 
 class OrganizerAnalyticsView(APIView):
     permission_classes = [IsAuthenticated,IsOrganizer]
@@ -224,10 +229,7 @@ class OrganizerAnalyticsView(APIView):
             ticket_type = TicketType.objects.filter(event__organizer = request.user)
             active_event_titles = get_available_ticket_types(ticket_type, min_quantity = 50)
             confirmed_bookings = Booking.objects.filter(event__organizer=request.user,status='Confirmed')
-            revenue_per_event = {
-                event.title: calculate_event_revenue(confirmed_bookings, event.id)
-                for event in organizer_events
-            }
+            revenue_per_event = build_revenue_per_event(organizer_events,confirmed_bookings)
             return Response({
                 "total_events": total_events,
                 "total_tickets_sold": tickets_sold,
