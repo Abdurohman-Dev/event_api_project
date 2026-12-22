@@ -13,7 +13,17 @@ from django.db.models import Sum
 from rest_framework import status
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
-from .utils import send_booking_email
+from .utils import (send_booking_email, 
+    get_high_value_events, 
+    calculate_tickets_per_event,
+    get_booking_tiers,
+    get_confirmed_event_titles,
+    get_bookings_by_event,
+    get_unique_event_titles,
+    calculate_event_revenue,
+    get_available_ticket_types,
+    build_revenue_per_event
+)
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
@@ -113,40 +123,6 @@ class UserHostedEventsView(generics.ListAPIView):
     def get_queryset(self):
         return Event.objects.filter(organizer = self.request.user).select_related('organizer')
 
-def get_high_value_events(bookings, min_price=50000):
-    return [f"{booking.event.title}: ({booking.tickets_booked}) tickets"
-            for booking in bookings
-            if booking.total_price >= min_price and booking.status == "Confirmed"]
-def calculate_tickets_per_event(bookings, unique_titles):
-    return {
-            title: sum([booking.tickets_booked 
-            for booking in bookings if booking.status == "Confirmed" 
-            and booking.event.title == title])
-            for title in unique_titles
-        }
-def get_booking_tiers(bookings,vip_threshold=100000):
-    return [
-            "VIP Order" if booking.total_price >= vip_threshold else "Standard Order"
-            for booking in bookings
-            if booking.status == "Confirmed"
-        ]
-def get_confirmed_event_titles(bookings):
-    return [
-            booking.event.title 
-            for booking in bookings
-            if booking.status == "Confirmed"
-        ]
-def get_bookings_by_event(bookings):
-    return {
-            booking.event.title: booking.total_price 
-            for booking in bookings 
-            if booking.status == "Confirmed"
-        }
-def get_unique_event_titles(bookings):
-    return list({
-            booking.event.title for booking in bookings 
-            if booking.status == "Confirmed"
-        })
 class BookingSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -172,23 +148,6 @@ class UserBookingsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Booking.objects.filter(user = self.request.user).select_related('event', 'user', 'ticket_type').order_by('-id')
-def calculate_event_revenue(confirmed_bookings, event_id):
-    return sum(
-        booking.total_price
-        for booking in confirmed_bookings
-        if booking.event_id == event_id
-    )
-def get_available_ticket_types(ticket_types, min_quantity = 0):
-    return [
-                f"{t.event.title} - {t.name}"
-                for t in ticket_types
-                if t.available_quantity and t.available_quantity > min_quantity
-            ]
-def build_revenue_per_event(organizer_events, confirmed_bookings):
-    return {
-        event.title: calculate_event_revenue(confirmed_bookings, event.id)
-        for event in organizer_events
-    }
 
 class OrganizerAnalyticsView(APIView):
     permission_classes = [IsAuthenticated,IsOrganizer]
